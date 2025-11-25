@@ -1,0 +1,231 @@
+HOW THE DJANGO TODO APPLICATION WORKS
+
+Your app has:
+
+A project → todo
+
+An app → todo_app
+
+A model → Task
+
+CRUD views
+
+Templates (HTML)
+
+URLs
+
+Let’s break it down.
+
+🧱 1. Project Folder (todo/)
+
+This is the overall Django project.
+It contains all global settings and the main URL router.
+
+Key files:
+
+✔ settings.py
+
+Holds project configuration
+
+Installed apps list
+
+Database settings
+
+Where templates are located
+
+Time zones, security keys, etc.
+
+We added:
+
+INSTALLED_APPS = [
+    ...
+    'todo_app',
+]
+
+
+So Django knows your app exists.
+
+✔ urls.py
+
+This is the main router of your entire project.
+
+Whatever URL the browser requests,
+Django comes here first.
+
+We added:
+
+path('', views.home, name='home')
+
+
+So:
+
+http://localhost:8000/
+
+
+opens the home() view from your app.
+
+💡 Think of urls.py as Google Maps for your Django project.
+
+📦 2. App Folder (todo_app/)
+
+A Django app is a feature inside your project.
+
+In our case:
+
+todo_app = To-Do list functionality
+
+Each app usually contains:
+
+🧩 models.py (Database layer)
+
+This defines what kind of data you store.
+
+We created:
+
+class Task(models.Model):
+    title = models.CharField(max_length=200)
+    completed = models.BooleanField(default=False)
+
+
+Django converts this into a database table:
+
+id	title	completed
+1	Buy milk	False
+2	Clean room	True
+
+So Task = 1 row in the database.
+
+➡️ Models = Database tables
+
+🧩 forms.py (User Input Handling)
+
+Instead of writing HTML forms manually,
+Django lets you auto-generate forms from models.
+
+class TaskForm(forms.ModelForm):
+    class Meta:
+        model = Task
+        fields = ['title', 'completed']
+
+
+This:
+
+✔ Creates a form
+✔ Validates input
+✔ Prevents errors
+✔ Makes saving data simple
+
+➡️ Forms = Safe input from user
+
+🧩 views.py (Logic / Controller)
+
+This file decides:
+
+What happens when someone visits the page?
+
+What data do we send?
+
+What template do we show?
+
+CRUD in your views:
+1. home()
+
+Shows all tasks (Read)
+
+Adds new task (Create)
+
+2. update_task()
+
+Edits an existing task (Update)
+
+3. delete_task()
+
+Removes a task from database (Delete)
+
+➡️ Views = “Brain” of your app
+
+🧩 templates/todo_app/*.html
+
+These are the web pages people see.
+
+✔ home.html
+
+Shows all tasks
+
+Shows “Add task” form
+
+Shows edit/delete links
+
+✔ update.html
+
+Shows form to edit a task
+
+➡️ Templates = What users see on browser
+
+🌐 3. URL Routing
+
+Two routers work together:
+
+1️⃣ project router (todo/urls.py)
+
+➡ Tells Django which app should handle which URL
+
+path('', views.home)
+
+2️⃣ app router (optional)
+
+Not used in our simple app, but can be added later.
+
+➡️ URLs = Roadmap that connects browser → view
+
+🔄 4. How Everything Works Together (Flow)
+
+Here is the full request cycle:
+
+🟢 Step 1 — User types a URL
+
+http://127.0.0.1:8000/
+
+🟢 Step 2 — Django checks project urls.py
+
+Finds:
+
+path('', views.home)
+
+
+So it calls: home() in views.py.
+
+🟢 Step 3 — home() loads data
+tasks = Task.objects.all()
+
+
+Django fetches all rows from database.
+
+🟢 Step 4 — home() loads template
+return render(request, 'todo_app/home.html', context)
+
+🟢 Step 5 — Template displays the data
+
+The HTML file shows tasks using a loop:
+
+{% for task in tasks %}
+
+🟢 Step 6 — User submits form
+
+Form sends data to:
+
+if request.method == 'POST':
+    form.save()
+
+
+Django adds a row to the database.
+
+🧠 SUMMARY TABLE
+File	Purpose
+models.py	Defines database tables
+forms.py	Creates/validates forms
+views.py	Contains logic (CRUD)
+urls.py	Maps URLs → views
+templates/	HTML pages
+settings.py	Project configuration
+manage.py	Command-line tool
